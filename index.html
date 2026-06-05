@@ -1,0 +1,267 @@
+import React, { useState, useEffect } from 'react';
+import { Trophy, Star, Award, ArrowRight, CheckCircle2, XCircle, Flame } from 'lucide-react';
+
+const questions = [
+  {
+    questionText: '¿A qué se refiere el término "Onlife" mencionado en nuestra capacitación?',
+    answerOptions: [
+      { answerText: 'A que debemos estar conectados a internet las 24 horas del día.', isCorrect: false },
+      { answerText: 'A la experiencia donde la vida digital y la vida física están integradas y no se pueden separar.', isCorrect: true },
+      { answerText: 'A un nuevo tipo de red social que reemplazará a Instagram.', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Según la parábola del Buen Samaritano aplicada al mundo digital, ¿quién es nuestro "prójimo" en Instagram?',
+    answerOptions: [
+      { answerText: 'Únicamente las personas que ya nos siguen y comentan nuestras fotos.', isCorrect: false },
+      { answerText: 'Cualquier persona con la que conectamos, especialmente aquella que está "herida", sola o buscando sentido en las redes.', isCorrect: true },
+      { answerText: 'Solo los líderes religiosos y otros misioneros digitales.', isCorrect: false },
+    ],
+  },
+  {
+    questionText: '¿Cuál es el objetivo principal de un misionero digital al interactuar en las redes?',
+    answerOptions: [
+      { answerText: 'Acumular la mayor cantidad de "Me gusta" (Likes) para ser famosos.', isCorrect: false },
+      { answerText: 'Ganar discusiones teológicas contra quienes piensan diferente.', isCorrect: false },
+      { answerText: 'Fomentar una "cultura del encuentro" que promueva la amistad, la paz y el acompañamiento real.', isCorrect: true },
+    ],
+  },
+  {
+    questionText: 'El "Sistema de Audición" de Instagram significa que, al publicar un contenido...',
+    answerOptions: [
+      { answerText: 'El algoritmo lo muestra primero a un grupo pequeño (incluyendo no-seguidores) para ver si es relevante antes de distribuirlo más.', isCorrect: true },
+      { answerText: 'Instagram escucha nuestras conversaciones privadas para saber qué publicar.', isCorrect: false },
+      { answerText: 'Solo las personas con cuentas verificadas pueden ser escuchadas.', isCorrect: false },
+    ],
+  },
+  {
+    questionText: '¿Por qué se dice que el "Me gusta" (Like) es hoy la señal de compromiso más débil?',
+    answerOptions: [
+      { answerText: 'Porque Instagram planea eliminar el botón de corazón.', isCorrect: false },
+      { answerText: 'Porque las personas suelen dar "like" por hábito, pero compartir (DM) o guardar indica que el contenido tiene un valor real e inspirador.', isCorrect: true },
+      { answerText: 'Porque los "likes" ahora cuestan dinero.', isCorrect: false },
+    ],
+  },
+  {
+    questionText: '¿Qué es el "Tribalismo Digital" y por qué debemos evitarlo?',
+    answerOptions: [
+      { answerText: 'Es un estilo de diseño de publicaciones que ya no está de moda.', isCorrect: false },
+      { answerText: 'Es formar grupos que se unen solo para atacar a un "enemigo" común, generando polarización y odio.', isCorrect: true },
+      { answerText: 'Es la práctica de seguir a demasiadas personas al mismo tiempo.', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Cuando ayudamos a compartir o comentar, ¿cuál es el "Test de Envío" (Send Test) que debemos aplicar?',
+    answerOptions: [
+      { answerText: 'Preguntarnos si la publicación tiene suficientes hashtags.', isCorrect: false },
+      { answerText: 'Preguntarnos si el contenido es lo suficientemente útil, humano o inspirador como para enviárselo a un amigo por mensaje directo.', isCorrect: true },
+      { answerText: 'Preguntarnos si la foto fue editada con inteligencia artificial.', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'En cuanto a los comentarios, ¿qué tipo de interacción ayuda más a la misión y al algoritmo?',
+    answerOptions: [
+      { answerText: 'Poner muchos emojis de corazones y manos rezando.', isCorrect: false },
+      { answerText: 'Escribir comentarios profundos (de 3 o más oraciones) que generen una conversación real y humana.', isCorrect: true },
+      { answerText: 'Etiquetar a 20 personas desconocidas sin decir nada más.', isCorrect: false },
+    ],
+  },
+  {
+    questionText: '¿Qué sucede si una cuenta publica más de 10 contenidos "reposteados" (no originales) en 30 días?',
+    answerOptions: [
+      { answerText: 'Instagram le da un premio por compartir contenido de otros.', isCorrect: false },
+      { answerText: 'El algoritmo la excluye de las recomendaciones en "Explorar" y "Reels", haciendo que el mensaje no llegue a nuevas personas.', isCorrect: true },
+      { answerText: 'La cuenta se vuelve automáticamente una "cuenta verificada".', isCorrect: false },
+    ],
+  },
+  {
+    questionText: 'Al final del día, ¿cuál es el "puente" que queremos construir con nuestra actividad en Instagram?',
+    answerOptions: [
+      { answerText: 'Un puente para que la gente compre productos religiosos.', isCorrect: false },
+      { answerText: 'Un puente que lleve a las personas del encuentro digital hacia una comunidad real donde se comparta la Palabra y la Eucaristía.', isCorrect: true },
+      { answerText: 'Un puente para ser la cuenta con más seguidores de nuestra ciudad.', isCorrect: false },
+    ],
+  },
+];
+
+export default function App() {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [showScore, setShowScore] = useState(false);
+  const [score, setScore] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [isCorrect, setIsCorrect] = useState(null);
+  const [streak, setStreak] = useState(0);
+  const [maxStreak, setMaxStreak] = useState(0);
+
+  const handleAnswerOptionClick = (isCorrectAnswer, index) => {
+    if (selectedAnswer !== null) return; // Prevent multiple clicks
+
+    setSelectedAnswer(index);
+    setIsCorrect(isCorrectAnswer);
+
+    if (isCorrectAnswer) {
+      setScore(score + 1);
+      setStreak(streak + 1);
+      if (streak + 1 > maxStreak) {
+        setMaxStreak(streak + 1);
+      }
+    } else {
+      setStreak(0);
+    }
+
+    setTimeout(() => {
+      const nextQuestion = currentQuestion + 1;
+      if (nextQuestion < questions.length) {
+        setCurrentQuestion(nextQuestion);
+        setSelectedAnswer(null);
+        setIsCorrect(null);
+      } else {
+        setShowScore(true);
+      }
+    }, 1500); // Wait 1.5 seconds before moving to next question
+  };
+
+  const restartQuiz = () => {
+    setCurrentQuestion(0);
+    setShowScore(false);
+    setScore(0);
+    setSelectedAnswer(null);
+    setIsCorrect(null);
+    setStreak(0);
+    setMaxStreak(0);
+  };
+
+  const getRank = () => {
+    if (score === 10) return { title: "Maestro Misionero Digital", icon: <Trophy className="w-12 h-12 text-yellow-400" />, color: "text-yellow-500" };
+    if (score >= 7) return { title: "Misionero Activo", icon: <Star className="w-12 h-12 text-emerald-400" />, color: "text-emerald-500" };
+    return { title: "Misionero en Formación", icon: <Award className="w-12 h-12 text-blue-400" />, color: "text-blue-500" };
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#0B3B24] via-[#105636] to-[#0A2F1D] flex items-center justify-center p-4 font-sans selection:bg-emerald-300">
+      <div className="w-full max-w-2xl">
+        
+        {/* Header Gamification Stats */}
+        {!showScore && (
+          <div className="flex justify-between items-center mb-6 text-emerald-50">
+            <div className="flex items-center space-x-2 bg-black/20 px-4 py-2 rounded-full backdrop-blur-sm">
+              <Star className="w-5 h-5 text-yellow-400" />
+              <span className="font-semibold text-sm tracking-wide">PUNTOS: {score * 100}</span>
+            </div>
+            <div className={`flex items-center space-x-2 px-4 py-2 rounded-full backdrop-blur-sm transition-colors duration-300 ${streak > 2 ? 'bg-orange-500/20 text-orange-300' : 'bg-black/20 text-emerald-50'}`}>
+              <Flame className={`w-5 h-5 ${streak > 2 ? 'text-orange-400 animate-pulse' : 'text-emerald-300'}`} />
+              <span className="font-semibold text-sm tracking-wide">RACHA: {streak}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Main Card */}
+        <div className="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden transition-all duration-500">
+          
+          {showScore ? (
+            <div className="p-10 text-center flex flex-col items-center animate-in fade-in zoom-in duration-500">
+              <div className="mb-6 animate-bounce">
+                {getRank().icon}
+              </div>
+              <h2 className="text-3xl font-bold text-gray-800 mb-2">¡Misión Completada!</h2>
+              <p className="text-gray-600 mb-8 max-w-md">
+                Has finalizado el Quiz de Sensibilización de la Misión Digital 2026.
+              </p>
+              
+              <div className="bg-emerald-50 rounded-2xl p-6 w-full max-w-sm mb-8 border border-emerald-100">
+                <div className="text-sm font-semibold text-emerald-600 uppercase tracking-wider mb-1">Tu Rango</div>
+                <div className={`text-2xl font-bold mb-4 ${getRank().color}`}>
+                  {getRank().title}
+                </div>
+                
+                <div className="flex justify-between items-center border-t border-emerald-200/60 pt-4 mt-2 text-gray-700 font-medium">
+                  <span>Puntuación Final:</span>
+                  <span className="text-xl font-bold text-emerald-800">{score} / {questions.length}</span>
+                </div>
+                <div className="flex justify-between items-center mt-2 text-gray-700 font-medium">
+                  <span>Racha Máxima:</span>
+                  <span className="text-xl font-bold text-emerald-800">{maxStreak} 🔥</span>
+                </div>
+              </div>
+
+              <button
+                onClick={restartQuiz}
+                className="group relative flex items-center justify-center space-x-2 bg-[#0B3B24] hover:bg-[#105636] text-white px-8 py-4 rounded-xl font-bold text-lg transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl w-full max-w-sm"
+              >
+                <span>Volver a Intentar</span>
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          ) : (
+            <div className="p-6 md:p-10">
+              {/* Progress Bar */}
+              <div className="mb-8">
+                <div className="flex justify-between items-end mb-2">
+                  <span className="text-sm font-bold text-emerald-700 uppercase tracking-wider">
+                    Pregunta {currentQuestion + 1} de {questions.length}
+                  </span>
+                  <span className="text-xs font-semibold text-gray-400">
+                    {Math.round(((currentQuestion) / questions.length) * 100)}% Completado
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2.5">
+                  <div
+                    className="bg-emerald-600 h-2.5 rounded-full transition-all duration-500 ease-out"
+                    style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Question */}
+              <div className="mb-8 min-h-[100px] flex items-center">
+                <h2 className="text-xl md:text-2xl font-bold text-gray-800 leading-relaxed">
+                  {questions[currentQuestion].questionText}
+                </h2>
+              </div>
+
+              {/* Options */}
+              <div className="space-y-3">
+                {questions[currentQuestion].answerOptions.map((option, index) => {
+                  
+                  // Determine styles based on selection state
+                  let buttonStyle = "bg-white border-2 border-gray-100 hover:border-emerald-500 hover:bg-emerald-50 text-gray-700";
+                  let icon = null;
+
+                  if (selectedAnswer !== null) {
+                    if (option.isCorrect) {
+                      buttonStyle = "bg-emerald-100 border-2 border-emerald-500 text-emerald-900 shadow-inner";
+                      icon = <CheckCircle2 className="w-6 h-6 text-emerald-600 flex-shrink-0" />;
+                    } else if (selectedAnswer === index) {
+                      buttonStyle = "bg-red-50 border-2 border-red-400 text-red-900";
+                      icon = <XCircle className="w-6 h-6 text-red-500 flex-shrink-0" />;
+                    } else {
+                      buttonStyle = "bg-gray-50 border-2 border-gray-100 text-gray-400 opacity-50";
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => handleAnswerOptionClick(option.isCorrect, index)}
+                      disabled={selectedAnswer !== null}
+                      className={`w-full text-left p-4 rounded-xl font-medium transition-all duration-300 flex items-center justify-between ${buttonStyle} ${selectedAnswer === null ? 'hover:-translate-y-0.5 hover:shadow-md' : ''}`}
+                    >
+                      <span className="pr-4 leading-relaxed">{option.answerText}</span>
+                      {icon && <div className="animate-in zoom-in duration-300">{icon}</div>}
+                    </button>
+                  );
+                })}
+              </div>
+              
+            </div>
+          )}
+        </div>
+        
+        {/* Footer */}
+        <div className="mt-8 text-center text-emerald-100/60 text-sm">
+          Misión Digital 2026 • Cultura del Encuentro
+        </div>
+      </div>
+    </div>
+  );
+}
